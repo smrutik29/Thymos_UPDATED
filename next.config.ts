@@ -63,28 +63,6 @@ const EMBEDDABLE_PAGES = [
   "monthly-report.html",
 ];
 
-// Unlisted patient legal documents the mobile app links to by exact URL
-// (HIPAA Authorization, Research Participation Authorization, Informed
-// Consents and Arbitration Agreement). They must stay private and out of
-// search engines, so beyond the <meta name="robots"> in each file they get
-// an X-Robots-Tag header (covers crawlers that honour headers over meta),
-// no-referrer (the URL is not leaked to any site linked from the page) and
-// a non-shared cache (Cloudflare never keeps an edge copy). They are also
-// absent from sitemap.xml, site-search.js and every nav/footer. They are
-// deliberately NOT listed in robots.txt: a Disallow there would publish the
-// URLs in a world-readable file and stop crawlers from ever fetching the
-// page, which is the only way they can see the noindex directive.
-const PRIVATE_PAGES = [
-  "hipaa-authorization.html",
-  "research-participation-authorization.html",
-  "informed-consents-and-arbitration-agreement.html",
-];
-const PRIVATE_PAGE_HEADERS = [
-  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet" },
-  { key: "Referrer-Policy", value: "no-referrer" },
-  { key: "Cache-Control", value: "private, no-cache" },
-];
-
 const nextConfig: NextConfig = {
   output: "standalone",
   // Don't advertise the framework/version.
@@ -104,16 +82,30 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      // The hand-written page scripts change occasionally. A flat 24h cache
-      // meant a change could take up to a day to reach returning visitors
-      // (no filename hash/version to bust it) regardless of how many times
-      // we deploy or purge Cloudflare's edge cache — traced live 2026-09-13.
-      // `no-cache` still lets browsers/Cloudflare cache the bytes, but forces
-      // a conditional revalidation (cheap 304 if unchanged) on every request,
-      // so a real change reaches everyone on their next load.
+      // The hand-written page scripts change occasionally — a day is plenty.
       {
         source: "/:file(support|site-search|waitlist-modal|video-autoplay-fix|testimonial-nav|turnstile-render-fix).js",
-        headers: [{ key: "Cache-Control", value: "public, no-cache" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+      // Universal Links (iOS) / App Links (Android) association files for the
+      // refer-a-friend share links (/r/<CODE>, ADR-0006) and the patient visit
+      // links in appointment emails (/visit/<appointmentId>). Apple fetches the
+      // extension-less AASA file and requires application/json with no
+      // redirect; Next would otherwise serve it as application/octet-stream.
+      // Short cache so a fingerprint/appID change propagates within the hour.
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [
+          { key: "Content-Type", value: "application/json" },
+          { key: "Cache-Control", value: "public, max-age=3600" },
+        ],
+      },
+      {
+        source: "/.well-known/assetlinks.json",
+        headers: [
+          { key: "Content-Type", value: "application/json" },
+          { key: "Cache-Control", value: "public, max-age=3600" },
+        ],
       },
       // Same-origin-framing override for the pages employer-pitch.html embeds
       // as iframes — placed after the general /:path* rule above so these
@@ -121,12 +113,6 @@ const nextConfig: NextConfig = {
       ...EMBEDDABLE_PAGES.map((name) => ({
         source: "/" + encodeURIComponent(name).replace(/%2F/g, "/"),
         headers: EMBEDDABLE_PAGE_HEADERS,
-      })),
-      // Private legal documents — after the general /:path* rule so these
-      // headers win for these specific paths.
-      ...PRIVATE_PAGES.map((name) => ({
-        source: "/" + name,
-        headers: PRIVATE_PAGE_HEADERS,
       })),
     ];
   },

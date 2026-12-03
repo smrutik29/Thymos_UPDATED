@@ -1,0 +1,32 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thymos",
+      "sha256_cert_fingerprints": [
+        "B2:01:DB:22:64:F2:61:B8:63:B7:62:FD:03:3B:29:B8:94:11:BD:80:8A:9E:4C:33:50:EB:51:A1:AB:2F:73:03"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thymos.staging",
+      "sha256_cert_fingerprints": [
+        "75:2F:DA:04:13:EF:B5:3D:7A:A6:4D:89:38:8F:86:87:D5:2A:D0:7E:E6:B5:0C:D0:0E:9E:F6:09:BC:7B:18:B3"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thymos.dev",
+      "sha256_cert_fingerprints": [
+        "6E:A4:AA:A2:D0:1A:F8:96:07:09:65:2E:14:99:54:28:F4:98:0B:F4:D9:A2:B9:6F:09:87:1A:5E:6E:45:B5:EE"
+      ]
+    }
+  }
+]
